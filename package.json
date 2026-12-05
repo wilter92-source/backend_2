@@ -2,7 +2,7 @@
   "name": "escena-guayaquil",
   "version": "1.0.0",
   "private": true,
-  "description": "Preentrega 4 - API de eventos culturales",
+  "description": "Preentrega 5 - Roles y autorización para una API de eventos culturales",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -10,9 +10,8 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "test": "node --test",
-    "format": "prettier --write \"src/**/*.js\" \"test/**/*.js\"",
-    "format:check": "prettier --check \"src/**/*.js\" \"test/**/*.js\""
+    "format": "prettier --write \"src/**/*.js\"",
+    "format:check": "prettier --check \"src/**/*.js\""
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
@@ -22,7 +21,8 @@
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^8.9.5",
     "passport": "^0.7.0",
-    "passport-custom": "^1.1.1"
+    "passport-jwt": "^4.0.1",
+    "passport-local": "^1.0.0"
   },
   "devDependencies": {
     "prettier": "^3.10.1"

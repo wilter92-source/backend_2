@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { roles, USER_ROLE } from '../config/roles.js';
+import { roles, ROLES } from '../config/roles.js';
 import { isValidEmail } from '../utils/email.js';
 
 const userSchema = new mongoose.Schema(
@@ -16,7 +16,7 @@ const userSchema = new mongoose.Schema(
     },
     // El flujo de registro guarda aquí el hash de bcrypt.
     password: { type: String, required: true, select: false },
-    role: { type: String, enum: roles, default: USER_ROLE }
+    role: { type: String, enum: roles, default: ROLES.USER }
   },
   { timestamps: true }
 );

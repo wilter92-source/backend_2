@@ -10,6 +10,12 @@ export class SessionsService {
     this.repository = repository;
   }
 
+  async getCurrentUser(id) {
+    const user = await this.repository.findById(id);
+    if (!user) return null;
+    return { id: String(user._id), email: user.email, role: user.role };
+  }
+
   async login(body) {
     const { email, password } = body ?? {};
     if (typeof email !== 'string' || !email.trim() || typeof password !== 'string' || !password) {

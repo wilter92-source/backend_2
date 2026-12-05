@@ -9,7 +9,3 @@ export function generateToken(user) {
     expiresIn: config.jwtExpiresIn
   });
 }
-
-export function verifyToken(token) {
-  return jwt.verify(token, config.jwtSecret, { algorithms: ['HS256'] });
-}

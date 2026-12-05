@@ -1,49 +1,62 @@
 import passport from 'passport';
-import { Strategy } from 'passport-custom';
+import { Strategy as LocalStrategy } from 'passport-local';
+import { Strategy as JwtStrategy } from 'passport-jwt';
+import { config } from './config.js';
 import { sessionsService } from '../services/sessions.service.js';
-import { HttpError } from '../utils/HttpError.js';
-import { SESSION_COOKIE, verifyToken } from '../utils/jwt.js';
-import { roles } from './roles.js';
+import { SESSION_COOKIE } from '../utils/jwt.js';
 
-function strategy(resolveUser) {
-  return new Strategy(async (req, done) => {
-    try {
-      const user = await resolveUser(req);
-      return done(null, user);
-    } catch (error) {
-      return done(error);
-    }
-  });
+const localOptions = {
+  usernameField: 'email',
+  passwordField: 'password',
+  passReqToCallback: true
+};
+
+async function register(req, _email, _password, done) {
+  try {
+    const user = await sessionsService.register(req.body);
+    return done(null, user);
+  } catch (error) {
+    return done(error);
+  }
 }
 
-passport.use(
-  'register',
-  strategy((req) => sessionsService.register(req.body))
-);
-passport.use(
-  'login',
-  strategy((req) => sessionsService.login(req.body))
-);
-passport.use(
-  'current',
-  strategy((req) => {
-    let claims;
-    try {
-      claims = verifyToken(req.cookies?.[SESSION_COOKIE]);
-    } catch {
-      throw new HttpError(401, 'No autenticado');
-    }
-    const { id, email, role, exp } = claims;
-    if (
-      typeof id !== 'string' ||
-      typeof email !== 'string' ||
-      !roles.includes(role) ||
-      !Number.isFinite(exp)
-    ) {
-      throw new HttpError(401, 'No autenticado');
-    }
-    return { id, email, role };
-  })
-);
+async function login(req, _email, _password, done) {
+  try {
+    const user = await sessionsService.login(req.body);
+    return done(null, user);
+  } catch (error) {
+    return done(error);
+  }
+}
 
-export default passport;
+async function current(claims, done) {
+  try {
+    if (
+      typeof claims?.id !== 'string' ||
+      !/^[a-f0-9]{24}$/i.test(claims.id) ||
+      !Number.isFinite(claims.exp)
+    ) {
+      return done(null, false);
+    }
+    const user = await sessionsService.getCurrentUser(claims.id);
+    return done(null, user || false);
+  } catch (error) {
+    return done(error);
+  }
+}
+
+export function startPassport() {
+  passport.use('register', new LocalStrategy(localOptions, register));
+  passport.use('login', new LocalStrategy(localOptions, login));
+  passport.use(
+    'current',
+    new JwtStrategy(
+      {
+        jwtFromRequest: (req) => req.cookies?.[SESSION_COOKIE] || null,
+        secretOrKey: config.jwtSecret,
+        algorithms: ['HS256']
+      },
+      current
+    )
+  );
+}

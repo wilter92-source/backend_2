@@ -1,4 +1,3 @@
-import app from './app.js';
 import { config } from './config/config.js';
 import { connectDatabase, disconnectDatabase } from './config/database.js';
 
@@ -6,6 +5,8 @@ if (!config.jwtSecret.trim()) {
   console.error('Configura JWT_SECRET en el archivo .env');
   process.exit(1);
 }
+
+const { default: app } = await import('./app.js');
 
 try {
   await connectDatabase(config.mongoUrl);

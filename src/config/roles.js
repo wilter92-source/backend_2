@@ -1,2 +1,7 @@
-export const USER_ROLE = 'user';
-export const roles = Object.freeze(['admin', 'organizer', USER_ROLE]);
+export const ROLES = Object.freeze({
+  USER: 'user',
+  ORGANIZER: 'organizer',
+  ADMIN: 'admin'
+});
+
+export const roles = Object.freeze(Object.values(ROLES));
