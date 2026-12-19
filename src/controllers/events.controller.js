@@ -2,8 +2,8 @@ import { eventsService } from '../services/events.service.js';
 
 export async function getEvents(req, res, next) {
   try {
-    const events = await eventsService.list();
-    res.status(200).json({ status: 'success', payload: events });
+    const events = await eventsService.list(req.query);
+    res.status(200).json({ status: 'success', ...events });
   } catch (error) {
     next(error);
   }
@@ -29,17 +29,17 @@ export async function createEvent(req, res, next) {
 
 export async function updateEvent(req, res, next) {
   try {
-    const event = await eventsService.update(req.event.id, req.body);
+    const event = await eventsService.update(req.event, req.body);
     res.status(200).json({ status: 'success', payload: event });
   } catch (error) {
     next(error);
   }
 }
 
-export async function deleteEvent(req, res, next) {
+export async function updateEventStatus(req, res, next) {
   try {
-    await eventsService.delete(req.event.id);
-    res.status(200).json({ status: 'success', message: 'Evento eliminado' });
+    const event = await eventsService.updateStatus(req.event, req.body);
+    res.status(200).json({ status: 'success', payload: event });
   } catch (error) {
     next(error);
   }

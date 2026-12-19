@@ -5,8 +5,8 @@ export class EventsRepository {
     this.dao = dao;
   }
 
-  findAll() {
-    return this.dao.findAll();
+  findAll(filter, options) {
+    return this.dao.findAll(filter, options);
   }
 
   findById(id) {
@@ -17,12 +17,12 @@ export class EventsRepository {
     return this.dao.create(event);
   }
 
-  update(id, changes) {
-    return this.dao.update(id, changes);
+  update(event, changes) {
+    return this.dao.update(event, changes);
   }
 
-  delete(id) {
-    return this.dao.delete(id);
+  countConfirmedEnrollments(eventId) {
+    return this.dao.countConfirmedEnrollments(eventId);
   }
 }
 

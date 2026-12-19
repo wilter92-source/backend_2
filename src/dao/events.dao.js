@@ -1,8 +1,16 @@
 import { Event } from '../models/Event.js';
+import { Enrollment } from '../models/Enrollment.js';
 
 export class EventsDAO {
-  findAll() {
-    return Event.find();
+  async findAll(filter, { page, limit, sort }) {
+    const [data, total] = await Promise.all([
+      Event.find(filter)
+        .sort(sort)
+        .skip((page - 1) * limit)
+        .limit(limit),
+      Event.countDocuments(filter)
+    ]);
+    return { data, total };
   }
 
   findById(id) {
@@ -13,12 +21,16 @@ export class EventsDAO {
     return Event.create(event);
   }
 
-  update(id, changes) {
-    return Event.findByIdAndUpdate(id, changes, { new: true, runValidators: true });
+  update(event, changes) {
+    return Event.findOneAndUpdate(
+      { _id: event._id, status: event.status, updatedAt: event.updatedAt },
+      { $set: changes },
+      { new: true, runValidators: true }
+    );
   }
 
-  delete(id) {
-    return Event.findByIdAndDelete(id);
+  countConfirmedEnrollments(eventId) {
+    return Enrollment.countDocuments({ event: eventId, status: 'confirmed' });
   }
 }
 
